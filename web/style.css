@@ -446,6 +446,14 @@ body.periscope-standalone-page {
   font-weight: 600;
 }
 
+.macro-timelapse-link {
+  color: #d6eca9;
+  font-size: 0.75rem;
+  font-weight: 650;
+  text-underline-offset: 0.2em;
+  white-space: nowrap;
+}
+
 .topbar-actions {
   display: flex;
   align-items: center;

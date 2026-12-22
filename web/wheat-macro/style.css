@@ -1,0 +1,235 @@
+:root {
+  color-scheme: dark;
+  font-family: system-ui, sans-serif;
+  color: #f5ecd9;
+  background: #17130e;
+  --accent: #eabe7b;
+  --muted: #c5b6a2;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+[hidden] { display: none !important; }
+
+.sequence { min-height: 460svh; }
+.sequence:not(.is-ready) { min-height: 100svh; }
+
+.sequence-screen {
+  position: sticky;
+  top: 0;
+  display: grid;
+  align-content: center;
+  width: min(100% - 3rem, 67rem);
+  min-height: 100svh;
+  margin: 0 auto;
+  padding: clamp(0.7rem, 2.2vh, 1.6rem) 0;
+}
+
+.topline {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.atlas-link, .handoff a {
+  color: var(--accent);
+  text-underline-offset: 0.25em;
+}
+
+.heading { margin: 0.8rem 0 0.75rem; }
+h1 {
+  margin: 0;
+  font: 500 clamp(2rem, 5vw, 4.1rem)/1.02 Georgia, serif;
+  letter-spacing: -0.035em;
+}
+.heading p { margin: 0.5rem 0 0; color: var(--muted); }
+
+.macro-view {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  height: clamp(10rem, 47svh, 33rem);
+  margin: 0;
+  border: 1px solid #554332;
+  border-radius: 0.6rem;
+  background: #25190f url('./media/soil.webp') center / cover no-repeat;
+}
+
+.macro-poster, .macro-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+  object-fit: contain;
+}
+
+.phase-panel { margin-top: 0.8rem; }
+.phase-progress { height: 2px; background: #524337; }
+.phase-progress > div {
+  height: 100%;
+  background: var(--accent);
+  transform: scaleX(var(--progress, 0));
+  transform-origin: left center;
+}
+
+.phase-nav {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.35rem;
+  margin-top: 0.5rem;
+}
+
+.phase-nav button {
+  min-height: 44px;
+  padding: 0.4rem 0.3rem;
+  border: 1px solid #554332;
+  border-radius: 0.35rem;
+  background: #211a13;
+  color: var(--muted);
+  font: inherit;
+  line-height: 1.15;
+  cursor: pointer;
+}
+
+.phase-nav button[aria-current] {
+  border-color: var(--accent);
+  color: #1b150e;
+  background: var(--accent);
+}
+.phase-nav button:disabled { cursor: default; }
+:is(.phase-nav, .detail-nav) button { -webkit-tap-highlight-color: transparent; }
+.detail-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.9rem;
+  align-items: center;
+  min-height: 38px;
+  margin-top: 0.25rem;
+}
+.detail-nav button {
+  min-height: 38px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.82rem;
+  cursor: pointer;
+}
+.detail-nav button[aria-current] { color: var(--accent); text-decoration: underline; text-underline-offset: 0.25em; }
+.phase-code { color: var(--accent); font-size: 0.82em; margin-right: 0.3em; white-space: nowrap; }
+:is(a, button):focus-visible { outline: 2px solid #fff1d2; outline-offset: 3px; }
+.phase-caption { margin: 0.6rem 0 0; color: var(--muted); }
+.load-status {
+  position: absolute;
+  right: 0.65rem;
+  bottom: 0.65rem;
+  max-width: calc(100% - 1.3rem);
+  margin: 0;
+  padding: 0.4rem 0.6rem;
+  border-radius: 0.25rem;
+  background: #17130e;
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.phase-caption { min-height: 2.8em; }
+
+.handoff {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 1rem;
+  width: min(100% - 3rem, 67rem);
+  margin: 0 auto;
+  padding: 1rem 0 2rem;
+  border-top: 1px solid #554332;
+}
+
+@media (max-width: 40rem) {
+  .sequence-screen, .handoff { width: calc(100% - 1.5rem); }
+  .heading p, .phase-caption, .phase-nav button { font-size: 0.9rem; }
+  .topline { font-size: 0.75rem; }
+  .phase-nav { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .detail-nav { gap: 0 0.65rem; }
+}
+
+@media (max-width: 40rem) and (min-height: 33rem) {
+  .macro-view { height: clamp(12rem, 43svh, 25rem); }
+  .macro-poster, .macro-canvas { scale: 1.14; }
+}
+
+@media (max-height: 32rem) {
+  .sequence-screen { align-content: start; }
+  .heading { margin: 0.4rem 0; }
+  .macro-view { height: max(6rem, 36svh); }
+  .phase-panel { margin-top: 0.4rem; }
+  .phase-caption { min-height: 0; }
+}
+
+@media (max-height: 42rem) and (max-width: 40rem) {
+  .heading { margin: 0.45rem 0; }
+  h1 { font-size: clamp(1.55rem, 6vw, 2rem); }
+  .macro-view { height: max(8rem, 34svh); }
+  .phase-panel { margin-top: 0.45rem; }
+  .phase-caption { margin-top: 0.35rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sequence { min-height: 100svh; }
+  .sequence-screen { position: static; }
+}
+
+.germination-3d .sequence { min-height: 470svh; }
+.germination-3d .sequence:not(.is-ready) { min-height: 100svh; }
+.germination-3d .sequence-screen { grid-template-columns: minmax(0, 1fr); }
+.germination-3d .phase-nav {
+  grid-template-columns: none;
+  grid-template-rows: repeat(3, auto);
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(8rem, 1fr);
+  overflow-x: auto;
+  padding-bottom: 0.25rem;
+  scrollbar-color: #725239 #211910;
+}
+@media (max-width: 40rem) {
+  .germination-3d .phase-nav { grid-auto-columns: minmax(7rem, 1fr); }
+}
+.germination-3d .macro-canvas { scale: none; }
+.view-actions { display: flex; gap: 0.35rem; align-items: center; }
+.view-actions button, .orbit-controls button {
+  color: inherit;
+  font: inherit;
+  background: #211a12;
+  border: 1px solid #59422a;
+  border-radius: 0.4rem;
+  padding: 0.4rem 0.55rem;
+  cursor: pointer;
+}
+.view-actions button:disabled { visibility: hidden; }
+.view-actions button[aria-pressed="true"] { color: #20170d; background: #edbe77; }
+.macro-view.is-inspecting { touch-action: none; cursor: grab; }
+.macro-view.is-inspecting:active { cursor: grabbing; }
+.orbit-controls {
+  position: absolute;
+  z-index: 1;
+  right: 0.6rem;
+  bottom: 0.6rem;
+  display: flex;
+  gap: 0.35rem;
+}
+.orbit-controls[hidden] { display: none; }
+.orbit-controls button { min-width: 2.75rem; min-height: 2.75rem; }
+
+@media (min-width: 41rem) and (min-height: 42rem) {
+  .germination-3d .macro-view { height: min(57svh, 36rem); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .germination-3d .sequence { min-height: 100svh; }
+}

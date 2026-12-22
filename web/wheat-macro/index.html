@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>Рост озимой пшеницы — Перископ</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./main.js"></script>
+</head>
+<body>
+  <main>
+    <section class="sequence" aria-labelledby="page-title">
+      <div class="sequence-screen">
+        <header class="topline">
+          <a class="atlas-link" href="../?crop=winter_wheat">← Перископ</a>
+          <a class="atlas-link" href="./germination-3d.html">3D-макродубль роста →</a>
+        </header>
+
+        <div class="heading">
+          <h1 id="page-title">Рост озимой пшеницы</h1>
+          <p>Визуальная реконструкция. Прокрутите страницу или выберите этап.</p>
+        </div>
+
+        <figure class="macro-view" aria-label="Таймлапс развития озимой пшеницы">
+          <img class="macro-poster" src="./media/seed.webp" alt="Набухшая зерновка озимой пшеницы" width="1200" height="800" fetchpriority="high">
+          <canvas class="macro-canvas" aria-hidden="true" hidden></canvas>
+          <p class="load-status" role="status" hidden></p>
+        </figure>
+
+        <div class="phase-panel">
+          <div class="phase-progress" aria-hidden="true"><div></div></div>
+          <nav class="phase-nav" aria-label="Главы развития пшеницы">
+            <button type="button" data-chapter="0" aria-current="step" disabled>Зерно и корешок</button>
+            <button type="button" data-chapter="1" disabled>Всход и лист</button>
+            <button type="button" data-chapter="2" disabled>Кущение</button>
+            <button type="button" data-chapter="3" disabled>Стебель</button>
+            <button type="button" data-chapter="4" disabled>Колошение</button>
+            <button type="button" data-chapter="5" disabled>Спелость</button>
+          </nav>
+          <nav class="detail-nav" aria-label="Моменты текущей главы" aria-hidden="true"></nav>
+          <p class="phase-caption"><span class="phase-code">BBCH 00–06</span> <span class="phase-text">Зерновка поглощает воду и увеличивается в объёме.</span></p>
+          <noscript><p>Для прокрутки макрокадров нужен JavaScript.</p></noscript>
+        </div>
+      </div>
+    </section>
+    <footer class="handoff">
+      <a href="./media/wheat-germination-alpha.webm" download>Скачать «Зерно и корешок» с альфа-каналом</a>
+      <a href="./media/wheat-emergence-alpha.webm" download>Скачать «Всход и лист» с альфа-каналом</a>
+      <a href="./media/wheat-tillering-alpha.webm?v=continuous" download>Скачать «Кущение» с альфа-каналом</a>
+      <a href="../?crop=winter_wheat">Открыть 3D-атлас пшеницы →</a>
+    </footer>
+  </main>
+</body>
+</html>
