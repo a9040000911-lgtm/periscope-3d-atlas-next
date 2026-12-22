@@ -1,78 +1,78 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="ru">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
-  <title>Рост пшеницы в 3D — Перископ</title>
+  <title>Р РѕСЃС‚ РїС€РµРЅРёС†С‹ РІ 3D вЂ” РџРµСЂРёСЃРєРѕРї</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="./style.css?v=wheat-macro-2">
-  <script type="module" src="./germination-3d.js?v=wheat-macro-2">
+  <link rel="stylesheet" href="./style.css?v=wheat-macro-5">
+  <script type="module" src="./germination-3d.js?v=wheat-macro-5"></script>
 </head>
 <body class="germination-3d">
   <main>
     <section class="sequence" aria-labelledby="page-title">
       <div class="sequence-screen">
         <header class="topline">
-          <a class="atlas-link" href="./">← Таймлапс пшеницы</a>
+          <a class="atlas-link" href="./">в†ђ РўР°Р№РјР»Р°РїСЃ РїС€РµРЅРёС†С‹</a>
           <div class="view-actions">
-            <button type="button" class="root-detail" aria-label="Крупный план корней" aria-pressed="false" disabled>Корни</button>
-            <button type="button" class="ear-detail" aria-label="Крупный план колоса" aria-pressed="false" disabled>Колос</button>
-            <button type="button" class="orbit-toggle" aria-pressed="false" disabled>Осмотр 3D</button>
+            <button type="button" class="root-detail" aria-label="РљСЂСѓРїРЅС‹Р№ РїР»Р°РЅ РєРѕСЂРЅРµР№" aria-pressed="false" disabled>РљРѕСЂРЅРё</button>
+            <button type="button" class="ear-detail" aria-label="РљСЂСѓРїРЅС‹Р№ РїР»Р°РЅ РєРѕР»РѕСЃР°" aria-pressed="false" disabled>РљРѕР»РѕСЃ</button>
+            <button type="button" class="orbit-toggle" aria-pressed="false" disabled>РћСЃРјРѕС‚СЂ 3D</button>
           </div>
         </header>
         <div class="heading">
-          <h1 id="page-title">Рост пшеницы в 3D</h1>
-          <p>Прокрутите страницу или выберите момент роста.</p>
+          <h1 id="page-title">Р РѕСЃС‚ РїС€РµРЅРёС†С‹ РІ 3D</h1>
+          <p>РџСЂРѕРєСЂСѓС‚РёС‚Рµ СЃС‚СЂР°РЅРёС†Сѓ РёР»Рё РІС‹Р±РµСЂРёС‚Рµ РјРѕРјРµРЅС‚ СЂРѕСЃС‚Р°.</p>
         </div>
-        <figure class="macro-view" aria-label="Рост озимой пшеницы от одной зерновки до трёх колосьев">
-          <img class="macro-poster" src="./media/seed.webp" alt="Зерновка озимой пшеницы" width="1200" height="800">
+        <figure class="macro-view" aria-label="Р РѕСЃС‚ РѕР·РёРјРѕР№ РїС€РµРЅРёС†С‹ РѕС‚ РѕРґРЅРѕР№ Р·РµСЂРЅРѕРІРєРё РґРѕ С‚СЂС‘С… РєРѕР»РѕСЃСЊРµРІ">
+          <img class="macro-poster" src="./media/seed.webp" alt="Р—РµСЂРЅРѕРІРєР° РѕР·РёРјРѕР№ РїС€РµРЅРёС†С‹" width="1200" height="800">
           <canvas class="macro-canvas" aria-hidden="true" hidden></canvas>
-          <p class="load-status" role="status">Загружается 3D-модель…</p>
-          <div class="orbit-controls" role="group" aria-label="Управление видом" hidden>
-            <button type="button" data-zoom-out aria-label="Отдалить">−</button>
-            <button type="button" data-zoom-in aria-label="Приблизить">+</button>
-            <button type="button" data-view-reset>Сбросить вид</button>
+          <p class="load-status" role="status">Р—Р°РіСЂСѓР¶Р°РµС‚СЃСЏ 3D-РјРѕРґРµР»СЊвЂ¦</p>
+          <div class="orbit-controls" role="group" aria-label="РЈРїСЂР°РІР»РµРЅРёРµ РІРёРґРѕРј" hidden>
+            <button type="button" data-zoom-out aria-label="РћС‚РґР°Р»РёС‚СЊ">в€’</button>
+            <button type="button" data-zoom-in aria-label="РџСЂРёР±Р»РёР·РёС‚СЊ">+</button>
+            <button type="button" data-view-reset>РЎР±СЂРѕСЃРёС‚СЊ РІРёРґ</button>
           </div>
         </figure>
         <div class="phase-panel">
           <div class="phase-progress" aria-hidden="true"><div></div></div>
-          <nav class="phase-nav" aria-label="Этапы роста пшеницы">
-            <button type="button" data-stage="0" aria-current="step" disabled>Набухание</button>
-            <button type="button" data-stage="1" disabled>Выход корешка</button>
-            <button type="button" data-stage="2" disabled>Удлинение</button>
-            <button type="button" data-stage="3" disabled>Колеоптиль</button>
-            <button type="button" data-stage="4" disabled>Выход листа</button>
-            <button type="button" data-stage="5" disabled>Первый лист</button>
-            <button type="button" data-stage="6" disabled>Второй лист</button>
-            <button type="button" data-stage="7" disabled>Три листа</button>
-            <button type="button" data-stage="8" disabled>Боковая почка</button>
-            <button type="button" data-stage="9" disabled>Первый побег</button>
-            <button type="button" data-stage="10" disabled>Два побега</button>
-            <button type="button" data-stage="11" disabled>Три побега</button>
-            <button type="button" data-stage="12" disabled>Выход в трубку</button>
-            <button type="button" data-stage="13" disabled>Первый узел</button>
-            <button type="button" data-stage="14" disabled>Второй узел</button>
-            <button type="button" data-stage="15" disabled>Верхний узел</button>
-            <button type="button" data-stage="16" disabled>Выход флагового листа</button>
-            <button type="button" data-stage="17" disabled>Флаговый лист</button>
-            <button type="button" data-stage="18" disabled>Рост влагалища</button>
-            <button type="button" data-stage="19" disabled>Начало вздутия</button>
-            <button type="button" data-stage="20" disabled>Вздутие влагалища</button>
-            <button type="button" data-stage="21" disabled>Первые ости</button>
-            <button type="button" data-stage="22" disabled>Выход колоса</button>
-            <button type="button" data-stage="23" disabled>Цветение</button>
-            <button type="button" data-stage="24" disabled>Налив зерна</button>
-            <button type="button" data-stage="25" disabled>Созревание</button>
-            <button type="button" data-stage="26" disabled>Спелый колос</button>
+          <nav class="phase-nav" aria-label="Р­С‚Р°РїС‹ СЂРѕСЃС‚Р° РїС€РµРЅРёС†С‹">
+            <button type="button" data-stage="0" aria-current="step" disabled>РќР°Р±СѓС…Р°РЅРёРµ</button>
+            <button type="button" data-stage="1" disabled>Р’С‹С…РѕРґ РєРѕСЂРµС€РєР°</button>
+            <button type="button" data-stage="2" disabled>РЈРґР»РёРЅРµРЅРёРµ</button>
+            <button type="button" data-stage="3" disabled>РљРѕР»РµРѕРїС‚РёР»СЊ</button>
+            <button type="button" data-stage="4" disabled>Р’С‹С…РѕРґ Р»РёСЃС‚Р°</button>
+            <button type="button" data-stage="5" disabled>РџРµСЂРІС‹Р№ Р»РёСЃС‚</button>
+            <button type="button" data-stage="6" disabled>Р’С‚РѕСЂРѕР№ Р»РёСЃС‚</button>
+            <button type="button" data-stage="7" disabled>РўСЂРё Р»РёСЃС‚Р°</button>
+            <button type="button" data-stage="8" disabled>Р‘РѕРєРѕРІР°СЏ РїРѕС‡РєР°</button>
+            <button type="button" data-stage="9" disabled>РџРµСЂРІС‹Р№ РїРѕР±РµРі</button>
+            <button type="button" data-stage="10" disabled>Р”РІР° РїРѕР±РµРіР°</button>
+            <button type="button" data-stage="11" disabled>РўСЂРё РїРѕР±РµРіР°</button>
+            <button type="button" data-stage="12" disabled>Р’С‹С…РѕРґ РІ С‚СЂСѓР±РєСѓ</button>
+            <button type="button" data-stage="13" disabled>РџРµСЂРІС‹Р№ СѓР·РµР»</button>
+            <button type="button" data-stage="14" disabled>Р’С‚РѕСЂРѕР№ СѓР·РµР»</button>
+            <button type="button" data-stage="15" disabled>Р’РµСЂС…РЅРёР№ СѓР·РµР»</button>
+            <button type="button" data-stage="16" disabled>Р’С‹С…РѕРґ С„Р»Р°РіРѕРІРѕРіРѕ Р»РёСЃС‚Р°</button>
+            <button type="button" data-stage="17" disabled>Р¤Р»Р°РіРѕРІС‹Р№ Р»РёСЃС‚</button>
+            <button type="button" data-stage="18" disabled>Р РѕСЃС‚ РІР»Р°РіР°Р»РёС‰Р°</button>
+            <button type="button" data-stage="19" disabled>РќР°С‡Р°Р»Рѕ РІР·РґСѓС‚РёСЏ</button>
+            <button type="button" data-stage="20" disabled>Р’Р·РґСѓС‚РёРµ РІР»Р°РіР°Р»РёС‰Р°</button>
+            <button type="button" data-stage="21" disabled>РџРµСЂРІС‹Рµ РѕСЃС‚Рё</button>
+            <button type="button" data-stage="22" disabled>Р’С‹С…РѕРґ РєРѕР»РѕСЃР°</button>
+            <button type="button" data-stage="23" disabled>Р¦РІРµС‚РµРЅРёРµ</button>
+            <button type="button" data-stage="24" disabled>РќР°Р»РёРІ Р·РµСЂРЅР°</button>
+            <button type="button" data-stage="25" disabled>РЎРѕР·СЂРµРІР°РЅРёРµ</button>
+            <button type="button" data-stage="26" disabled>РЎРїРµР»С‹Р№ РєРѕР»РѕСЃ</button>
           </nav>
-          <p class="phase-caption"><span class="phase-code">BBCH 00–03</span> <span class="phase-text">Зерновка впитывает воду и набухает.</span></p>
-          <noscript><p>Для интерактивного 3D нужен JavaScript.</p></noscript>
+          <p class="phase-caption"><span class="phase-code">BBCH 00вЂ“03</span> <span class="phase-text">Р—РµСЂРЅРѕРІРєР° РІРїРёС‚С‹РІР°РµС‚ РІРѕРґСѓ Рё РЅР°Р±СѓС…Р°РµС‚.</span></p>
+          <noscript><p>Р”Р»СЏ РёРЅС‚РµСЂР°РєС‚РёРІРЅРѕРіРѕ 3D РЅСѓР¶РµРЅ JavaScript.</p></noscript>
         </div>
       </div>
     </section>
     <footer class="handoff">
-      <a href="../?crop=winter_wheat">Открыть пшеницу в 3D-атласе →</a>
+      <a href="../?crop=winter_wheat">РћС‚РєСЂС‹С‚СЊ РїС€РµРЅРёС†Сѓ РІ 3D-Р°С‚Р»Р°СЃРµ в†’</a>
     </footer>
   </main>
 </body>

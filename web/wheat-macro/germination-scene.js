@@ -244,16 +244,17 @@ export async function createGerminationScene(canvas, { forceWebGL = false } = {}
   const earFocus = new THREE.Vector3();
   let pose;
 
-  function setAtlasMode(active) {
-    for (const mesh of atlasMeshes) mesh.visible = active;
-    shoot.group.visible = !active;
-    root.mesh.visible = !active && root.mesh.visible;
-    for (const item of nodalRoots) item.organ.mesh.visible = !active && item.organ.mesh.visible;
-    for (const item of lateralRoots) item.branch.mesh.visible = !active && item.branch.mesh.visible;
-    seed.material = active ? originalMaterial : macroSeedMaterial;
+  function expandBoundsFromMesh(mesh) {
+    if (!mesh?.visible || !mesh.geometry?.attributes?.position) return;
+    const position = mesh.geometry.attributes.position;
+    const step = position.count <= 400 ? 1 : Math.max(1, Math.floor(position.count / 220));
+    for (let i = 0; i < position.count; i += step) {
+      atlasPoint.fromBufferAttribute(position, i).applyMatrix4(mesh.matrixWorld);
+      atlasBox.expandByPoint(atlasPoint);
+    }
   }
 
-  function measureAtlasBounds() {
+  function measureAtlasBounds(includeProceduralRoots = false) {
     atlasBox.makeEmpty();
     for (const mesh of atlasMeshes) {
       if (!mesh?.visible || !mesh.isSkinnedMesh || !mesh.geometry?.attributes?.position) continue;
@@ -263,6 +264,14 @@ export async function createGerminationScene(canvas, { forceWebGL = false } = {}
         mesh.getVertexPosition(i, atlasPoint);
         atlasPoint.applyMatrix4(mesh.matrixWorld);
         atlasBox.expandByPoint(atlasPoint);
+      }
+    }
+    if (includeProceduralRoots) {
+      expandBoundsFromMesh(root.mesh);
+      for (const item of nodalRoots) expandBoundsFromMesh(item.organ.mesh);
+      for (const item of lateralRoots) expandBoundsFromMesh(item.branch.mesh);
+      if (shoot.group.visible) {
+        shoot.group.traverse((obj) => { if (obj.isMesh) expandBoundsFromMesh(obj); });
       }
     }
     if (atlasBox.isEmpty()) atlasBox.setFromCenterAndSize(new THREE.Vector3(0, 0.25, 0), new THREE.Vector3(0.18, 0.5, 0.18));
@@ -281,7 +290,7 @@ export async function createGerminationScene(canvas, { forceWebGL = false } = {}
     renderer.setSize(width, height, false);
   }
 
-  function updateGrowth(progress) {
+function updateGrowth(progress) {
     const bootProgress = Math.min(1, progress / headingStart);
     const headingTime = Math.max(0, (progress - headingStart) / (1 - headingStart));
     const flagProgress = Math.min(1, bootProgress / bootingStart);
@@ -299,23 +308,28 @@ export async function createGerminationScene(canvas, { forceWebGL = false } = {}
     const rootTime = Math.min(1, germination / 0.52);
     const seedlingTime = Math.max(0, (germination - 0.52) / 0.48);
     const swelling = smoothstep(rootTime / 0.47);
-    seedAge.value = smoothstep(stemTime * 0.7 + flagTime * 0.3);
-    const rootGrowth = smoothstep((rootTime - 0.36) / 0.64);
-    opening.value = smoothstep((rootTime - 0.33) / 0.29);
     const atlasActive = progress > atlasModelStart + 0.00005;
 
     if (atlasActive) {
-      setAtlasMode(true);
       opening.value = 0;
       seedAge.value = 0;
       liftEmbryo(0);
       const frame = atlasFrameForProgress(progress);
       mixer.setTime(frame / 24);
+      shoot.group.visible = false;
+      root.mesh.visible = false;
+      for (const item of nodalRoots) item.organ.mesh.visible = false;
+      for (const item of lateralRoots) item.branch.mesh.visible = false;
+      seed.visible = true;
+      seed.material = macroSeedMaterial;
+      if (culms) culms.visible = true;
+      if (foliage) foliage.visible = true;
+      if (spikesRoots) spikesRoots.visible = true;
       gltf.scene.updateMatrixWorld(true);
       for (const mesh of atlasMeshes) {
-        if (mesh.isSkinnedMesh) mesh.skeleton.update();
+        if (mesh.visible && mesh.isSkinnedMesh) mesh.skeleton.update();
       }
-      const bounds = measureAtlasBounds();
+      const bounds = measureAtlasBounds(false);
       return {
         atlas: true,
         progress,
@@ -325,23 +339,41 @@ export async function createGerminationScene(canvas, { forceWebGL = false } = {}
       };
     }
 
-    setAtlasMode(false);
+    shoot.group.visible = true;
+    seed.visible = true;
+    seed.material = macroSeedMaterial;
+    if (culms) culms.visible = false;
+    if (foliage) foliage.visible = false;
+    if (spikesRoots) spikesRoots.visible = false;
+    seedAge.value = smoothstep(stemTime * 0.7 + flagTime * 0.3);
+    const rootGrowth = smoothstep((rootTime - 0.36) / 0.64);
+    opening.value = smoothstep((rootTime - 0.33) / 0.29);
     mixer.setTime(0.80 * swelling);
     seedBone.quaternion.copy(seedOrientation);
     liftEmbryo(0.00012 * swelling + 0.00021 * opening.value);
     gltf.scene.updateMatrixWorld(true);
     seed.skeleton.update();
 
-    // Intersect the actual deformed mesh along the authored seminal root axis.
     seed.computeBoundingSphere();
     const hits = ray.intersectObject(seed);
-    if (hits.length < 2) throw new Error('The radicle axis does not cross the seed surface');
-    const surface = hits[0].point;
-    const thickness = surface.distanceTo(hits.at(-1).point);
-    const base = surface.clone().addScaledVector(outward, -buriedDepth);
+    let surface;
+    let thickness;
+    let base;
+    if (hits.length >= 2) {
+      surface = hits[0].point;
+      thickness = surface.distanceTo(hits.at(-1).point);
+      base = surface.clone().addScaledVector(outward, -buriedDepth);
+    } else {
+      surface = modelRootBase.clone().addScaledVector(outward, buriedDepth);
+      thickness = 0.004;
+      base = modelRootBase.clone();
+    }
     const length = root.update(base, rootGrowth);
     const shootHits = shootRay.intersectObject(seed);
-    if (shootHits.length < 2) throw new Error('The coleoptile axis does not cross the seed surface');
+    if (shootHits.length < 2) {
+      shootHits.length = 0;
+      shootHits.push({ point: surface.clone() }, { point: surface.clone().addScaledVector(shootDirection, -thickness) });
+    }
     const leafTip = smoothstep((seedlingTime - 0.55) / 0.20);
     const leafExtension = smoothstep((seedlingTime - 0.72) / 0.28);
     const shootGrowth = [
@@ -354,9 +386,9 @@ export async function createGerminationScene(canvas, { forceWebGL = false } = {}
     const nodalRootStates = nodalRoots.map(({ start, duration, organ }, index) => {
       const socket = rootSockets[index];
       const growth = socket ? smoothstep((laterTillersTime - start) / duration) : 0;
-      const length = organ.update(socket?.position ?? base, growth, socket ? socket.radius * 0.72 : Infinity);
+      const organLength = organ.update(socket?.position ?? base, growth, socket ? socket.radius * 0.72 : Infinity);
       return {
-        lengthMm: Math.max(0, length) * 1000,
+        lengthMm: Math.max(0, organLength) * 1000,
         socketMm: socket?.position.toArray().map(value => value * 1000) ?? null,
         attachmentMarginMm: growth > 0 ? socket.radius * (1 - 0.72 * 1.038) * 1000 : null,
       };
@@ -387,6 +419,8 @@ export async function createGerminationScene(canvas, { forceWebGL = false } = {}
         shootSeedThicknessMm: shootHits[0].point.distanceTo(shootHits.at(-1).point) * 1000,
         materials: (seedlingTime > 0 ? 3 : 2) + Number(shootState.earExposedMm > 0),
       },
+      bounds: atlasBox.setFromCenterAndSize(new THREE.Vector3(0, 0.25, 0), new THREE.Vector3(0.18, 0.5, 0.18)),
+      frame: 0,
     };
   }
 

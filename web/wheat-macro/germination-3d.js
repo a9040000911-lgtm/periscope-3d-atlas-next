@@ -1,34 +1,34 @@
-import { createGerminationScene } from './germination-scene.js';
-import { bootingStart, flagLeafStart, headingStart, stemExtensionStart } from './growth-timing.js';
-import { attachMacroOrbit } from './macro-orbit.js';
+﻿import { createGerminationScene } from './germination-scene.js?v=wheat-macro-5';
+import { bootingStart, flagLeafStart, headingStart, stemExtensionStart } from './growth-timing.js?v=wheat-macro-5';
+import { attachMacroOrbit } from './macro-orbit.js?v=wheat-macro-5';
 
 const stages = [
-  { start: 0, target: 0, bbch: 'BBCH 00–03', text: 'Зерновка впитывает воду и набухает.' },
-  { start: 0.234, target: 0.286, bbch: 'BBCH 05', text: 'Из зерновки выходит зародышевый корешок.' },
-  { start: 0.359, target: 0.52, bbch: 'Ранняя BBCH 06', text: 'Корешок удлиняется кончиком и остаётся прикреплённым к зерновке.' },
-  { start: 0.55, target: 0.76, bbch: 'BBCH 07', text: 'Из зерновки вверх растёт колеоптиль, защитное влагалище первого листа.' },
-  { start: 0.82, target: 0.851, bbch: 'BBCH 10', text: 'Кромки колеоптиля расходятся. Между ними выходит свёрнутый кончик первого листа.' },
-  { start: 0.905, target: 1, bbch: 'BBCH 11', text: 'Первый лист удлиняется. Его пластинка постепенно раскрывается.' },
+  { start: 0, target: 0, bbch: 'BBCH 00вЂ“03', text: 'Р—РµСЂРЅРѕРІРєР° РІРїРёС‚С‹РІР°РµС‚ РІРѕРґСѓ Рё РЅР°Р±СѓС…Р°РµС‚.' },
+  { start: 0.234, target: 0.286, bbch: 'BBCH 05', text: 'РР· Р·РµСЂРЅРѕРІРєРё РІС‹С…РѕРґРёС‚ Р·Р°СЂРѕРґС‹С€РµРІС‹Р№ РєРѕСЂРµС€РѕРє.' },
+  { start: 0.359, target: 0.52, bbch: 'Р Р°РЅРЅСЏСЏ BBCH 06', text: 'РљРѕСЂРµС€РѕРє СѓРґР»РёРЅСЏРµС‚СЃСЏ РєРѕРЅС‡РёРєРѕРј Рё РѕСЃС‚Р°С‘С‚СЃСЏ РїСЂРёРєСЂРµРїР»С‘РЅРЅС‹Рј Рє Р·РµСЂРЅРѕРІРєРµ.' },
+  { start: 0.55, target: 0.76, bbch: 'BBCH 07', text: 'РР· Р·РµСЂРЅРѕРІРєРё РІРІРµСЂС… СЂР°СЃС‚С‘С‚ РєРѕР»РµРѕРїС‚РёР»СЊ, Р·Р°С‰РёС‚РЅРѕРµ РІР»Р°РіР°Р»РёС‰Рµ РїРµСЂРІРѕРіРѕ Р»РёСЃС‚Р°.' },
+  { start: 0.82, target: 0.851, bbch: 'BBCH 10', text: 'РљСЂРѕРјРєРё РєРѕР»РµРѕРїС‚РёР»СЏ СЂР°СЃС…РѕРґСЏС‚СЃСЏ. РњРµР¶РґСѓ РЅРёРјРё РІС‹С…РѕРґРёС‚ СЃРІС‘СЂРЅСѓС‚С‹Р№ РєРѕРЅС‡РёРє РїРµСЂРІРѕРіРѕ Р»РёСЃС‚Р°.' },
+  { start: 0.905, target: 1, bbch: 'BBCH 11', text: 'РџРµСЂРІС‹Р№ Р»РёСЃС‚ СѓРґР»РёРЅСЏРµС‚СЃСЏ. Р•РіРѕ РїР»Р°СЃС‚РёРЅРєР° РїРѕСЃС‚РµРїРµРЅРЅРѕ СЂР°СЃРєСЂС‹РІР°РµС‚СЃСЏ.' },
 ].map(stage => ({ ...stage, start: stage.start * 0.72, target: stage.target * 0.72 }));
 stages.push(
-  { start: 0.748, target: 0.882, bbch: 'BBCH 12', text: 'Из центра главного побега выходит и раскрывается второй лист.' },
-  { start: 0.90, target: 1, bbch: 'BBCH 13', text: 'Третий лист раскрывается между предыдущими. Все три листа принадлежат главному побегу.' },
+  { start: 0.748, target: 0.882, bbch: 'BBCH 12', text: 'РР· С†РµРЅС‚СЂР° РіР»Р°РІРЅРѕРіРѕ РїРѕР±РµРіР° РІС‹С…РѕРґРёС‚ Рё СЂР°СЃРєСЂС‹РІР°РµС‚СЃСЏ РІС‚РѕСЂРѕР№ Р»РёСЃС‚.' },
+  { start: 0.90, target: 1, bbch: 'BBCH 13', text: 'РўСЂРµС‚РёР№ Р»РёСЃС‚ СЂР°СЃРєСЂС‹РІР°РµС‚СЃСЏ РјРµР¶РґСѓ РїСЂРµРґС‹РґСѓС‰РёРјРё. Р’СЃРµ С‚СЂРё Р»РёСЃС‚Р° РїСЂРёРЅР°РґР»РµР¶Р°С‚ РіР»Р°РІРЅРѕРјСѓ РїРѕР±РµРіСѓ.' },
 );
 for (const stage of stages) {
   stage.start *= 0.77;
   stage.target *= 0.77;
 }
 stages.push(
-  { start: 0.789, target: 0.828, bbch: 'Начало кущения', text: 'У основания главного побега появляется почка первого бокового побега.' },
-  { start: 0.907, target: 1, bbch: 'BBCH 21', text: 'Первый боковой побег растёт и разворачивает собственный лист.' },
+  { start: 0.789, target: 0.828, bbch: 'РќР°С‡Р°Р»Рѕ РєСѓС‰РµРЅРёСЏ', text: 'РЈ РѕСЃРЅРѕРІР°РЅРёСЏ РіР»Р°РІРЅРѕРіРѕ РїРѕР±РµРіР° РїРѕСЏРІР»СЏРµС‚СЃСЏ РїРѕС‡РєР° РїРµСЂРІРѕРіРѕ Р±РѕРєРѕРІРѕРіРѕ РїРѕР±РµРіР°.' },
+  { start: 0.907, target: 1, bbch: 'BBCH 21', text: 'РџРµСЂРІС‹Р№ Р±РѕРєРѕРІРѕР№ РїРѕР±РµРі СЂР°СЃС‚С‘С‚ Рё СЂР°Р·РІРѕСЂР°С‡РёРІР°РµС‚ СЃРѕР±СЃС‚РІРµРЅРЅС‹Р№ Р»РёСЃС‚.' },
 );
 for (const stage of stages) {
   stage.start *= 0.77;
   stage.target *= 0.77;
 }
 stages.push(
-  { start: 0.791, target: 0.901, bbch: 'BBCH 22', text: 'Из другого узла у основания выходит второй боковой побег.' },
-  { start: 0.914, target: 1, bbch: 'BBCH 22', text: 'У растения три побега: главный и два боковых. Они связаны общим основанием и корневой системой.' },
+  { start: 0.791, target: 0.901, bbch: 'BBCH 22', text: 'РР· РґСЂСѓРіРѕРіРѕ СѓР·Р»Р° Сѓ РѕСЃРЅРѕРІР°РЅРёСЏ РІС‹С…РѕРґРёС‚ РІС‚РѕСЂРѕР№ Р±РѕРєРѕРІРѕР№ РїРѕР±РµРі.' },
+  { start: 0.914, target: 1, bbch: 'BBCH 22', text: 'РЈ СЂР°СЃС‚РµРЅРёСЏ С‚СЂРё РїРѕР±РµРіР°: РіР»Р°РІРЅС‹Р№ Рё РґРІР° Р±РѕРєРѕРІС‹С…. РћРЅРё СЃРІСЏР·Р°РЅС‹ РѕР±С‰РёРј РѕСЃРЅРѕРІР°РЅРёРµРј Рё РєРѕСЂРЅРµРІРѕР№ СЃРёСЃС‚РµРјРѕР№.' },
 );
 for (const stage of stages) {
   stage.start *= stemExtensionStart;
@@ -36,9 +36,9 @@ for (const stage of stages) {
 }
 const stemProgress = time => stemExtensionStart + (1 - stemExtensionStart) * time;
 stages.push(
-  { start: stemProgress(0.001), target: stemProgress(0.26), bbch: 'BBCH 30', text: 'Главный побег выпрямляется и начинает удлиняться.' },
-  { start: stemProgress(0.43), target: stemProgress(0.64), bbch: 'BBCH 31', text: 'На главном стебле становится заметен первый узел. Верхние листья поднимаются вместе со стеблем.' },
-  { start: stemProgress(0.88), target: 1, bbch: 'BBCH 32', text: 'Удлиняется второе междоузлие. Корни и боковые побеги видны у основания.' },
+  { start: stemProgress(0.001), target: stemProgress(0.26), bbch: 'BBCH 30', text: 'Р“Р»Р°РІРЅС‹Р№ РїРѕР±РµРі РІС‹РїСЂСЏРјР»СЏРµС‚СЃСЏ Рё РЅР°С‡РёРЅР°РµС‚ СѓРґР»РёРЅСЏС‚СЊСЃСЏ.' },
+  { start: stemProgress(0.43), target: stemProgress(0.64), bbch: 'BBCH 31', text: 'РќР° РіР»Р°РІРЅРѕРј СЃС‚РµР±Р»Рµ СЃС‚Р°РЅРѕРІРёС‚СЃСЏ Р·Р°РјРµС‚РµРЅ РїРµСЂРІС‹Р№ СѓР·РµР». Р’РµСЂС…РЅРёРµ Р»РёСЃС‚СЊСЏ РїРѕРґРЅРёРјР°СЋС‚СЃСЏ РІРјРµСЃС‚Рµ СЃРѕ СЃС‚РµР±Р»РµРј.' },
+  { start: stemProgress(0.88), target: 1, bbch: 'BBCH 32', text: 'РЈРґР»РёРЅСЏРµС‚СЃСЏ РІС‚РѕСЂРѕРµ РјРµР¶РґРѕСѓР·Р»РёРµ. РљРѕСЂРЅРё Рё Р±РѕРєРѕРІС‹Рµ РїРѕР±РµРіРё РІРёРґРЅС‹ Сѓ РѕСЃРЅРѕРІР°РЅРёСЏ.' },
 );
 for (const stage of stages) {
   stage.start *= flagLeafStart;
@@ -46,9 +46,9 @@ for (const stage of stages) {
 }
 const flagProgress = time => flagLeafStart + (1 - flagLeafStart) * time;
 stages.push(
-  { start: flagProgress(0.022), target: flagProgress(0.31), bbch: 'BBCH 33', text: 'Верхнее междоузлие удлиняется. Листья ниже него остаются на своих узлах.' },
-  { start: flagProgress(0.42), target: flagProgress(0.52), bbch: 'BBCH 37', text: 'Из верхнего влагалища выходит свёрнутый кончик флагового листа.' },
-  { start: flagProgress(0.88), target: 1, bbch: 'BBCH 39', text: 'Флаговый лист раскрывается на верхушке стебля.' },
+  { start: flagProgress(0.022), target: flagProgress(0.31), bbch: 'BBCH 33', text: 'Р’РµСЂС…РЅРµРµ РјРµР¶РґРѕСѓР·Р»РёРµ СѓРґР»РёРЅСЏРµС‚СЃСЏ. Р›РёСЃС‚СЊСЏ РЅРёР¶Рµ РЅРµРіРѕ РѕСЃС‚Р°СЋС‚СЃСЏ РЅР° СЃРІРѕРёС… СѓР·Р»Р°С….' },
+  { start: flagProgress(0.42), target: flagProgress(0.52), bbch: 'BBCH 37', text: 'РР· РІРµСЂС…РЅРµРіРѕ РІР»Р°РіР°Р»РёС‰Р° РІС‹С…РѕРґРёС‚ СЃРІС‘СЂРЅСѓС‚С‹Р№ РєРѕРЅС‡РёРє С„Р»Р°РіРѕРІРѕРіРѕ Р»РёСЃС‚Р°.' },
+  { start: flagProgress(0.88), target: 1, bbch: 'BBCH 39', text: 'Р¤Р»Р°РіРѕРІС‹Р№ Р»РёСЃС‚ СЂР°СЃРєСЂС‹РІР°РµС‚СЃСЏ РЅР° РІРµСЂС…СѓС€РєРµ СЃС‚РµР±Р»СЏ.' },
 );
 for (const stage of stages) {
   stage.start *= bootingStart;
@@ -56,9 +56,9 @@ for (const stage of stages) {
 }
 const bootProgress = time => bootingStart + (1 - bootingStart) * time;
 stages.push(
-  { start: bootProgress(0.022), target: bootProgress(0.28), bbch: 'BBCH 41', text: 'Влагалище под флаговым листом удлиняется.' },
-  { start: bootProgress(0.40), target: bootProgress(0.60), bbch: 'BBCH 43', text: 'Под флаговым листом становится заметно утолщение от растущего внутри колоса.' },
-  { start: bootProgress(0.81), target: 1, bbch: 'BBCH 45', text: 'Влагалище вздулось. Колос ещё скрыт внутри.' },
+  { start: bootProgress(0.022), target: bootProgress(0.28), bbch: 'BBCH 41', text: 'Р’Р»Р°РіР°Р»РёС‰Рµ РїРѕРґ С„Р»Р°РіРѕРІС‹Рј Р»РёСЃС‚РѕРј СѓРґР»РёРЅСЏРµС‚СЃСЏ.' },
+  { start: bootProgress(0.40), target: bootProgress(0.60), bbch: 'BBCH 43', text: 'РџРѕРґ С„Р»Р°РіРѕРІС‹Рј Р»РёСЃС‚РѕРј СЃС‚Р°РЅРѕРІРёС‚СЃСЏ Р·Р°РјРµС‚РЅРѕ СѓС‚РѕР»С‰РµРЅРёРµ РѕС‚ СЂР°СЃС‚СѓС‰РµРіРѕ РІРЅСѓС‚СЂРё РєРѕР»РѕСЃР°.' },
+  { start: bootProgress(0.81), target: 1, bbch: 'BBCH 45', text: 'Р’Р»Р°РіР°Р»РёС‰Рµ РІР·РґСѓР»РѕСЃСЊ. РљРѕР»РѕСЃ РµС‰С‘ СЃРєСЂС‹С‚ РІРЅСѓС‚СЂРё.' },
 );
 for (const stage of stages) {
   stage.start *= headingStart;
@@ -66,12 +66,12 @@ for (const stage of stages) {
 }
 const headProgress = time => headingStart + (1 - headingStart) * time;
 stages.push(
-  { start: headProgress(0.05), target: headProgress(0.12), bbch: 'BBCH 49', text: 'Над краем влагалища показываются первые ости.' },
-  { start: headProgress(0.16), target: headProgress(0.37), bbch: 'BBCH 51–59', text: 'Сначала выходит колос на главном стебле, затем колосья на двух боковых.' },
-  { start: headProgress(0.43), target: headProgress(0.51), bbch: 'BBCH 61–69', text: 'Сначала в средней части колоса появляются пыльники, затем цветение распространяется к его концам.' },
-  { start: headProgress(0.58), target: headProgress(0.74), bbch: 'BBCH 71–77', text: 'Зёрна наливаются, и колос становится плотнее.' },
-  { start: headProgress(0.79), target: headProgress(0.88), bbch: 'BBCH 83–87', text: 'Зерно уплотняется. Колос и листья начинают терять зелёный цвет.' },
-  { start: headProgress(0.95), target: 1, bbch: 'BBCH 89', text: 'У одного растения созрели три колоса, по одному на каждом продуктивном стебле.' },
+  { start: headProgress(0.05), target: headProgress(0.12), bbch: 'BBCH 49', text: 'РќР°Рґ РєСЂР°РµРј РІР»Р°РіР°Р»РёС‰Р° РїРѕРєР°Р·С‹РІР°СЋС‚СЃСЏ РїРµСЂРІС‹Рµ РѕСЃС‚Рё.' },
+  { start: headProgress(0.16), target: headProgress(0.37), bbch: 'BBCH 51вЂ“59', text: 'РЎРЅР°С‡Р°Р»Р° РІС‹С…РѕРґРёС‚ РєРѕР»РѕСЃ РЅР° РіР»Р°РІРЅРѕРј СЃС‚РµР±Р»Рµ, Р·Р°С‚РµРј РєРѕР»РѕСЃСЊСЏ РЅР° РґРІСѓС… Р±РѕРєРѕРІС‹С….' },
+  { start: headProgress(0.43), target: headProgress(0.51), bbch: 'BBCH 61вЂ“69', text: 'РЎРЅР°С‡Р°Р»Р° РІ СЃСЂРµРґРЅРµР№ С‡Р°СЃС‚Рё РєРѕР»РѕСЃР° РїРѕСЏРІР»СЏСЋС‚СЃСЏ РїС‹Р»СЊРЅРёРєРё, Р·Р°С‚РµРј С†РІРµС‚РµРЅРёРµ СЂР°СЃРїСЂРѕСЃС‚СЂР°РЅСЏРµС‚СЃСЏ Рє РµРіРѕ РєРѕРЅС†Р°Рј.' },
+  { start: headProgress(0.58), target: headProgress(0.74), bbch: 'BBCH 71вЂ“77', text: 'Р—С‘СЂРЅР° РЅР°Р»РёРІР°СЋС‚СЃСЏ, Рё РєРѕР»РѕСЃ СЃС‚Р°РЅРѕРІРёС‚СЃСЏ РїР»РѕС‚РЅРµРµ.' },
+  { start: headProgress(0.79), target: headProgress(0.88), bbch: 'BBCH 83вЂ“87', text: 'Р—РµСЂРЅРѕ СѓРїР»РѕС‚РЅСЏРµС‚СЃСЏ. РљРѕР»РѕСЃ Рё Р»РёСЃС‚СЊСЏ РЅР°С‡РёРЅР°СЋС‚ С‚РµСЂСЏС‚СЊ Р·РµР»С‘РЅС‹Р№ С†РІРµС‚.' },
+  { start: headProgress(0.95), target: 1, bbch: 'BBCH 89', text: 'РЈ РѕРґРЅРѕРіРѕ СЂР°СЃС‚РµРЅРёСЏ СЃРѕР·СЂРµР»Рё С‚СЂРё РєРѕР»РѕСЃР°, РїРѕ РѕРґРЅРѕРјСѓ РЅР° РєР°Р¶РґРѕРј РїСЂРѕРґСѓРєС‚РёРІРЅРѕРј СЃС‚РµР±Р»Рµ.' },
 );
 
 const sequence = document.querySelector('.sequence');
@@ -155,7 +155,7 @@ async function initialize() {
     resize();
   } catch (error) {
     console.error(error);
-    status.textContent = '3D не загрузилось. Последовательность роста доступна в таймлапсе.';
+    status.textContent = '3D РЅРµ Р·Р°РіСЂСѓР·РёР»РѕСЃСЊ. РџРѕСЃР»РµРґРѕРІР°С‚РµР»СЊРЅРѕСЃС‚СЊ СЂРѕСЃС‚Р° РґРѕСЃС‚СѓРїРЅР° РІ С‚Р°Р№РјР»Р°РїСЃРµ.';
     return;
   }
 
