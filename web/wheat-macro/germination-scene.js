@@ -2,7 +2,31 @@ import * as THREE from '../vendor/three/build/three.webgpu.js';
 import * as TSL from '../vendor/three/build/three.tsl.js';
 import { GLTFLoader } from '../vendor/three/examples/jsm/loaders/GLTFLoader.js';
 import { createSeedlingShoot, shootDirection } from './seedling-shoot.js';
-import { bootingStart, flagLeafStart, headingStart, stemExtensionStart } from './growth-timing.js';
+import { atlasModelStart, bootingStart, flagLeafStart, headingStart, stemExtensionStart } from './growth-timing.js';
+
+const ATLAS_FRAME_MAP = [
+  [atlasModelStart, 46],
+  [0.5297, 63],
+  [0.646, 72],
+  [0.76, 80],
+  [0.8488, 86],
+  [0.8824, 107],
+  [0.9376, 128],
+  [1, 150],
+];
+
+function atlasFrameForProgress(progress) {
+  const p = Math.min(1, Math.max(atlasModelStart, progress));
+  for (let i = 1; i < ATLAS_FRAME_MAP.length; i += 1) {
+    const [p1, f1] = ATLAS_FRAME_MAP[i];
+    if (p <= p1) {
+      const [p0, f0] = ATLAS_FRAME_MAP[i - 1];
+      const t = (p - p0) / ((p1 - p0) || 1);
+      return f0 + (f1 - f0) * t;
+    }
+  }
+  return 150;
+}
 
 const p3dSource = new URL('../../assets/winter_wheat.p3d?v=wheat-macro-1', import.meta.url);
 const glbSource = new URL('../../assets/winter_wheat.glb', import.meta.url);
@@ -129,6 +153,10 @@ export async function createGerminationScene(canvas, { forceWebGL = false } = {}
 
   const scene = new THREE.Scene();
   const seed = gltf.scene.getObjectByName('Wheat_Seed');
+  const culms = gltf.scene.getObjectByName('Wheat_Culms');
+  const foliage = gltf.scene.getObjectByName('Wheat_Foliage');
+  const spikesRoots = gltf.scene.getObjectByName('Wheat_Roots_And_Spikes');
+  const earBone = gltf.scene.getObjectByName('DEF_growth_spike_0');
   const seedBone = gltf.scene.getObjectByName('DEF_growth_seed_grain');
   const clip = gltf.animations.find(item => item.name === 'Growth');
   if (!seed?.isSkinnedMesh || !seedBone || !clip) throw new Error('The wheat seed or its growth clip is missing');
@@ -140,9 +168,12 @@ export async function createGerminationScene(canvas, { forceWebGL = false } = {}
   const opening = TSL.uniform(0);
   const seedAge = TSL.uniform(0);
   const embryoCenter = TSL.uniform(new THREE.Vector3());
-  seed.material = makeSeedMaterial(originalMaterial, opening, embryoCenter, seedAge);
+  const macroSeedMaterial = makeSeedMaterial(originalMaterial, opening, embryoCenter, seedAge);
+  seed.material = macroSeedMaterial;
   seed.geometry = seed.geometry.clone();
   seed.frustumCulled = false;
+  const atlasMeshes = [culms, foliage, spikesRoots, seed].filter(Boolean);
+  for (const mesh of atlasMeshes) mesh.frustumCulled = false;
   scene.add(gltf.scene);
 
   const mixer = new THREE.AnimationMixer(gltf.scene);
@@ -206,7 +237,37 @@ export async function createGerminationScene(canvas, { forceWebGL = false } = {}
   );
   const shotFocus = new THREE.Vector3();
   const seedlingFocus = new THREE.Vector3(-0.0044, 0.0068, 0);
+  const atlasBox = new THREE.Box3();
+  const atlasSize = new THREE.Vector3();
+  const atlasCenter = new THREE.Vector3();
+  const atlasPoint = new THREE.Vector3();
+  const earFocus = new THREE.Vector3();
   let pose;
+
+  function setAtlasMode(active) {
+    for (const mesh of atlasMeshes) mesh.visible = active;
+    shoot.group.visible = !active;
+    root.mesh.visible = !active && root.mesh.visible;
+    for (const item of nodalRoots) item.organ.mesh.visible = !active && item.organ.mesh.visible;
+    for (const item of lateralRoots) item.branch.mesh.visible = !active && item.branch.mesh.visible;
+    seed.material = active ? originalMaterial : macroSeedMaterial;
+  }
+
+  function measureAtlasBounds() {
+    atlasBox.makeEmpty();
+    for (const mesh of atlasMeshes) {
+      if (!mesh?.visible || !mesh.isSkinnedMesh || !mesh.geometry?.attributes?.position) continue;
+      const count = mesh.geometry.attributes.position.count;
+      const step = count <= 400 ? 1 : Math.max(1, Math.floor(count / 260));
+      for (let i = 0; i < count; i += step) {
+        mesh.getVertexPosition(i, atlasPoint);
+        atlasPoint.applyMatrix4(mesh.matrixWorld);
+        atlasBox.expandByPoint(atlasPoint);
+      }
+    }
+    if (atlasBox.isEmpty()) atlasBox.setFromCenterAndSize(new THREE.Vector3(0, 0.25, 0), new THREE.Vector3(0.18, 0.5, 0.18));
+    return atlasBox;
+  }
 
   function resize(width, height, pixelRatio = 1) {
     const aspect = width / height;
@@ -241,6 +302,30 @@ export async function createGerminationScene(canvas, { forceWebGL = false } = {}
     seedAge.value = smoothstep(stemTime * 0.7 + flagTime * 0.3);
     const rootGrowth = smoothstep((rootTime - 0.36) / 0.64);
     opening.value = smoothstep((rootTime - 0.33) / 0.29);
+    const atlasActive = progress > atlasModelStart + 0.00005;
+
+    if (atlasActive) {
+      setAtlasMode(true);
+      opening.value = 0;
+      seedAge.value = 0;
+      liftEmbryo(0);
+      const frame = atlasFrameForProgress(progress);
+      mixer.setTime(frame / 24);
+      gltf.scene.updateMatrixWorld(true);
+      for (const mesh of atlasMeshes) {
+        if (mesh.isSkinnedMesh) mesh.skeleton.update();
+      }
+      const bounds = measureAtlasBounds();
+      return {
+        atlas: true,
+        progress,
+        frame,
+        bounds,
+        measurements: { progress, atlasFrame: frame },
+      };
+    }
+
+    setAtlasMode(false);
     mixer.setTime(0.80 * swelling);
     seedBone.quaternion.copy(seedOrientation);
     liftEmbryo(0.00012 * swelling + 0.00021 * opening.value);
@@ -286,6 +371,7 @@ export async function createGerminationScene(canvas, { forceWebGL = false } = {}
     });
 
     return {
+      atlas: false,
       progress, seedlingTime, foliageTime, tillerTime, laterTillersTime, shootState,
       measurements: {
         progress,
@@ -306,50 +392,95 @@ export async function createGerminationScene(canvas, { forceWebGL = false } = {}
 
   function render(progress, angle = 0, elevation = 0, detail = false, orbit) {
     if (pose?.progress !== progress) pose = updateGrowth(progress);
-    const { seedlingTime, foliageTime, tillerTime, laterTillersTime, shootState } = pose;
-    const reframing = smoothstep(seedlingTime / 0.92);
-    shotFocus.copy(focus).lerp(seedlingFocus, reframing);
-    const canopyFraming = smoothstep(foliageTime);
-    shotFocus.y += 0.0071 * canopyFraming;
-    const tillerFraming = smoothstep(tillerTime);
-    shotFocus.x -= 0.0044 * tillerFraming;
-    const clumpFraming = smoothstep(laterTillersTime);
-    shotFocus.x += 0.0044 * clumpFraming;
-    shotFocus.y -= 0.0058 * clumpFraming;
-    const height = 0.001 * Math.max(shootState.shootHeightMm + Number(shootState.earExposedMm > 0) * 26,
-      shootState.canopyHeightMm,
-      shootState.flagBase.y * 1000 + shootState.flagLeafLengthMm * 0.59,
-      ...shootState.tillers.map(tiller => tiller.heightMm));
-    const heightGain = Math.max(0, height - 0.027);
-    shotFocus.y += 0.47 * heightGain;
-    shotFocus.x -= 0.027 * heightGain;
-    if (detail === 'ear') {
-      shoot.group.getWorldPosition(shotFocus).add(shootState.earBase);
-      shotFocus.y += 0.00056 * shootState.earExposedMm + 0.005;
-    } else if (detail === 'roots') {
-      shotFocus.copy(focus).setX(0).setY(-0.005);
-    } else if (detail) {
-      shotFocus.fromArray(shootState.mouthPosition).y += 0.0012;
+
+    let zoom;
+    if (pose.atlas) {
+      pose.bounds.getCenter(atlasCenter);
+      pose.bounds.getSize(atlasSize);
+      const modelHeight = Math.max(0.06, atlasSize.y);
+      const modelWidth = Math.max(0.06, Math.max(atlasSize.x, atlasSize.z));
+
+      if (detail === 'ear' && earBone) {
+        earBone.getWorldPosition(shotFocus);
+        shotFocus.y += Math.max(0.018, modelHeight * 0.018);
+      } else if (detail === 'roots') {
+        shotFocus.set(atlasCenter.x * 0.15, pose.bounds.min.y * 0.45, atlasCenter.z * 0.15);
+      } else {
+        shotFocus.copy(atlasCenter);
+        shotFocus.y += modelHeight * 0.015;
+        shotFocus.x -= modelWidth * 0.015;
+      }
+
+      camera.position.copy(direction).applyAxisAngle(vertical, angle);
+      camera.position.y += elevation;
+      if (orbit) {
+        orbitAngles.setFromVector3(camera.position);
+        orbitAngles.theta += orbit.yaw;
+        orbitAngles.phi = THREE.MathUtils.clamp(orbitAngles.phi + orbit.pitch, 0.06, Math.PI - 0.06);
+        camera.position.setFromSpherical(orbitAngles);
+      }
+      camera.position.normalize().multiplyScalar(1.05).add(shotFocus);
+
+      const frustumH = camera.top - camera.bottom;
+      const frustumW = camera.right - camera.left;
+      if (detail === 'ear') {
+        zoom = Math.min(frustumH / 0.17, frustumW / 0.15);
+      } else if (detail === 'roots') {
+        const rootH = Math.max(0.20, atlasCenter.y - pose.bounds.min.y + 0.06);
+        const rootW = Math.max(0.24, modelWidth * 1.15);
+        zoom = Math.min(frustumH / rootH, frustumW / rootW);
+      } else {
+        const padH = modelHeight * 1.14;
+        const padW = modelWidth * 1.32;
+        zoom = Math.min(frustumH / padH, frustumW / padW);
+      }
+    } else {
+      const { seedlingTime, foliageTime, tillerTime, laterTillersTime, shootState } = pose;
+      const reframing = smoothstep(seedlingTime / 0.92);
+      shotFocus.copy(focus).lerp(seedlingFocus, reframing);
+      const canopyFraming = smoothstep(foliageTime);
+      shotFocus.y += 0.0071 * canopyFraming;
+      const tillerFraming = smoothstep(tillerTime);
+      shotFocus.x -= 0.0044 * tillerFraming;
+      const clumpFraming = smoothstep(laterTillersTime);
+      shotFocus.x += 0.0044 * clumpFraming;
+      shotFocus.y -= 0.0058 * clumpFraming;
+      const height = 0.001 * Math.max(shootState.shootHeightMm + Number(shootState.earExposedMm > 0) * 26,
+        shootState.canopyHeightMm,
+        shootState.flagBase.y * 1000 + shootState.flagLeafLengthMm * 0.59,
+        ...shootState.tillers.map(tiller => tiller.heightMm));
+      const heightGain = Math.max(0, height - 0.027);
+      shotFocus.y += 0.47 * heightGain;
+      shotFocus.x -= 0.027 * heightGain;
+      if (detail === 'ear') {
+        shoot.group.getWorldPosition(shotFocus).add(shootState.earBase);
+        shotFocus.y += 0.00056 * shootState.earExposedMm + 0.005;
+      } else if (detail === 'roots') {
+        shotFocus.copy(focus).setX(0).setY(-0.005);
+      } else if (detail) {
+        shotFocus.fromArray(shootState.mouthPosition).y += 0.0012;
+      }
+      camera.position.copy(direction).applyAxisAngle(vertical, angle);
+      camera.position.y += elevation;
+      if (orbit) {
+        orbitAngles.setFromVector3(camera.position);
+        orbitAngles.theta += orbit.yaw;
+        orbitAngles.phi = THREE.MathUtils.clamp(orbitAngles.phi + orbit.pitch, 0.06, Math.PI - 0.06);
+        camera.position.setFromSpherical(orbitAngles);
+      }
+      camera.position.normalize().multiplyScalar(1.05).add(shotFocus);
+      zoom = detail === 'ear' ? (camera.top * 2) / 0.128 : detail === 'roots' ? 0.31 : detail ? 2.45 : (angle || elevation ? 0.88 : 1.05)
+        / (1 + 1.57 * reframing + 0.74 * canopyFraming + 0.25 * tillerFraming + 0.51 * clumpFraming
+          + 1.15 * heightGain / (camera.top * 2));
     }
-    camera.position.copy(direction).applyAxisAngle(vertical, angle);
-    camera.position.y += elevation;
-    if (orbit) {
-      orbitAngles.setFromVector3(camera.position);
-      orbitAngles.theta += orbit.yaw;
-      orbitAngles.phi = THREE.MathUtils.clamp(orbitAngles.phi + orbit.pitch, 0.06, Math.PI - 0.06);
-      camera.position.setFromSpherical(orbitAngles);
-    }
-    camera.position.normalize().multiplyScalar(1.05).add(shotFocus);
-    camera.zoom = detail === 'ear' ? (camera.top * 2) / 0.128 : detail === 'roots' ? 0.31 : detail ? 2.45 : (angle || elevation ? 0.88 : 1.05)
-      / (1 + 1.57 * reframing + 0.74 * canopyFraming + 0.25 * tillerFraming + 0.51 * clumpFraming
-        + 1.15 * heightGain / (camera.top * 2));
-    camera.zoom *= orbit?.zoom ?? 1;
+
+    camera.zoom = zoom * (orbit?.zoom ?? 1);
     camera.updateProjectionMatrix();
     camera.lookAt(shotFocus);
     renderer.info.reset();
     renderer.render(scene, camera);
     return {
-      ...pose.measurements,
+      ...(pose.measurements || { progress }),
       triangles: renderer.info.render.triangles,
       drawCalls: renderer.info.render.drawCalls,
     };
