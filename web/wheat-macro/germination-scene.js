@@ -309,36 +309,84 @@ function updateGrowth(progress) {
     const seedlingTime = Math.max(0, (germination - 0.52) / 0.48);
     const swelling = smoothstep(rootTime / 0.47);
     const atlasActive = progress > atlasModelStart + 0.00005;
+    const showAtlasRoots = atlasActive && progress >= headingStart;
 
     if (atlasActive) {
-      opening.value = 0;
-      seedAge.value = 0;
-      liftEmbryo(0);
       const frame = atlasFrameForProgress(progress);
       mixer.setTime(frame / 24);
-      shoot.group.visible = false;
-      root.mesh.visible = false;
-      for (const item of nodalRoots) item.organ.mesh.visible = false;
-      for (const item of lateralRoots) item.branch.mesh.visible = false;
+
+      if (showAtlasRoots) {
+        // Late stages: full atlas plant (ears/roots) with atlas seed pose.
+        opening.value = 0;
+        seedAge.value = 0;
+        liftEmbryo(0);
+        shoot.group.visible = false;
+        root.mesh.visible = false;
+        for (const item of nodalRoots) item.organ.mesh.visible = false;
+        for (const item of lateralRoots) item.branch.mesh.visible = false;
+        seed.visible = true;
+        seed.material = macroSeedMaterial;
+        if (culms) culms.visible = true;
+        if (foliage) foliage.visible = true;
+        if (spikesRoots) spikesRoots.visible = true;
+        gltf.scene.updateMatrixWorld(true);
+        for (const mesh of atlasMeshes) {
+          if (mesh.visible && mesh.isSkinnedMesh) mesh.skeleton.update();
+        }
+        const bounds = measureAtlasBounds(false);
+        return { atlas: true, progress, frame, bounds, measurements: { progress, atlasFrame: frame } };
+      }
+
+      // Mid stages (stem extension..booting): atlas stems/leaves above, macro grain+roots below.
       seed.visible = true;
       seed.material = macroSeedMaterial;
       if (culms) culms.visible = true;
       if (foliage) foliage.visible = true;
-      if (spikesRoots) spikesRoots.visible = true;
+      if (spikesRoots) spikesRoots.visible = false;
+      shoot.group.visible = false;
+
+      // Keep the grain in a stable, familiar macro pose for root anchoring.
+      seedBone.quaternion.copy(seedOrientation);
+      seedBone.scale.set(1, 1, 1);
+      opening.value = 0;
+      seedAge.value = 0;
+      liftEmbryo(0);
+      gltf.scene.updateMatrixWorld(true);
+      seed.skeleton.update();
+
+      seed.computeBoundingSphere();
+      const hits = ray.intersectObject(seed);
+      let surface, thickness, base;
+      if (hits.length >= 2) {
+        surface = hits[0].point;
+        thickness = surface.distanceTo(hits.at(-1).point);
+        base = surface.clone().addScaledVector(outward, -buriedDepth);
+      } else {
+        surface = modelRootBase.clone().addScaledVector(outward, buriedDepth);
+        thickness = 0.004;
+        base = modelRootBase.clone();
+      }
+      root.update(base, 1);
+      // Keep nodal/lateral roots fully grown for continuity.
+      const rootSockets = [
+        { position: base.clone().addScaledVector(outward, buriedDepth), radius: 0.00055 },
+      ];
+      for (let i = 0; i < nodalRoots.length; i++) {
+        const socket = i === 0 ? rootSockets[0] : null;
+        const organ = nodalRoots[i].organ;
+        organ.update(socket?.position ?? base, socket ? 1 : 0, socket ? socket.radius * 0.72 : Infinity);
+      }
+      for (const item of lateralRoots) item.branch.mesh.visible = false;
+
       gltf.scene.updateMatrixWorld(true);
       for (const mesh of atlasMeshes) {
         if (mesh.visible && mesh.isSkinnedMesh) mesh.skeleton.update();
       }
-      const bounds = measureAtlasBounds(false);
-      return {
-        atlas: true,
-        progress,
-        frame,
-        bounds,
-        measurements: { progress, atlasFrame: frame },
-      };
+      const bounds = measureAtlasBounds(true);
+      return { atlas: true, progress, frame, bounds, measurements: { progress, atlasFrame: frame } };
     }
 
+    // Early procedural mode.
     shoot.group.visible = true;
     seed.visible = true;
     seed.material = macroSeedMaterial;
@@ -356,9 +404,7 @@ function updateGrowth(progress) {
 
     seed.computeBoundingSphere();
     const hits = ray.intersectObject(seed);
-    let surface;
-    let thickness;
-    let base;
+    let surface, thickness, base;
     if (hits.length >= 2) {
       surface = hits[0].point;
       thickness = surface.distanceTo(hits.at(-1).point);
